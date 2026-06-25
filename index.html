@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Quán Cơm Gà - HOANG VAN TOAN</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #fcfbf9;
+            color: #333;
+        }
+        header {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            color: white;
+            text-align: center;
+            padding: 2.5rem 1rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        header p {
+            margin: 0.6rem 0 0 0;
+            font-style: italic;
+            opacity: 0.95;
+            font-size: 1.1rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+        .food-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.03);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #f0e6df;
+        }
+        .food-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(211, 47, 47, 0.15);
+        }
+        .food-img-container {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            background-color: #f5f5f5;
+        }
+        .food-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .food-card:hover .food-img {
+            transform: scale(1.06);
+        }
+        .food-info {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .food-title {
+            margin: 0 0 0.4rem 0;
+            font-size: 1.4rem;
+            color: #1a202c;
+            font-weight: 700;
+        }
+        .food-subtitle {
+            margin: 0 0 1rem 0;
+            font-size: 0.9rem;
+            color: #718096;
+            font-style: italic;
+        }
+        .food-price {
+            color: #d32f2f;
+            font-weight: bold;
+            font-size: 1.35rem;
+            margin-bottom: 1.2rem;
+        }
+        .buy-btn {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: auto;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(211, 47, 47, 0.2);
+        }
+        .buy-btn:hover {
+            background-color: #b71c1c;
+        }
+        .buy-btn:active {
+            transform: scale(0.98);
+        }
+        .qr-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        .qr-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+            max-width: 90%;
+            width: 380px;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+        }
+        .qr-modal.show .modal-content {
+            transform: scale(1);
+        }
+        .modal-bank-logo {
+            color: #d32f2f;
+            font-weight: 900;
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+        .modal-user-info {
+            margin: 0.6rem 0 1.2rem 0;
+            font-size: 1rem;
+            color: #4a5568;
+            line-height: 1.5;
+            background: #fff5f5;
+            padding: 0.8rem;
+            border-radius: 12px;
+            border: 1px dashed #feb2b2;
+        }
+        .qr-code-img {
+            width: 260px;
+            height: 260px;
+            margin: 0.5rem 0;
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .modal-food-detail {
+            font-weight: bold;
+            color: #2d3748;
+            margin: 0.8rem 0 0.2rem 0;
+            font-size: 1.25rem;
+        }
+        .modal-price {
+            color: #d32f2f;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .close-btn {
+            background-color: #4a5568;
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .close-btn:hover {
+            background-color: #2d3748;
+        }
+        footer {
+            text-align: center;
+            padding: 2.5rem;
+            background-color: #1a202c;
+            color: white;
+            margin-top: 5rem;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Quán Cơm Gà HOÀNG VĂN TOÀN</h1>
+        <p>Thực đơn đa dạng - Bấm "Mua ngay" để hiển thị mã QR thanh toán tự động</p>
+    </header>
+
+    <main class="container">
+        
+        <!-- Món 1 -->
+        <article class="food-card">
+            <div class="food-img-container">
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=60" alt="Cơm Gà Xối Mỡ" class="food-img">
+            </div>
+            <div class="food-info">
+                <h2 class="food-title">Cơm Gà Xối Mỡ</h2>
+                <p class="food-subtitle">Crispy Skin Chicken Rice</p>
+                <div class="food-price">75.000 VND</div>
+                <button class="buy-btn" data-name="Com Ga Xoi Mo" data-price="75000">Mua ngay</button>
+            </div>
+        </article>
+
+        <!-- Món 2 -->
+        <article class="food-card">
+            <div class="food-img-container">
+                <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500&auto=format&fit=crop&q=60" alt="Cơm Gà Hải Nam" class="food-img">
+            </div>
+            <div class="food-info">
+                <h2 class="food-title">Cơm Gà Hải Nam</h2>
+                <p class="food-subtitle">Hainan Chicken Rice</p>
+                <div class="food-price">75.000 VND</div>
+                <button class="buy-btn" data-name="Com Ga Hai Nam" data-price="75000">Mua ngay</button>
+            </div>
+        </article>
+
+        <!-- Món 3 -->
+        <article class="food-card">
+            <div class="food-img-container">
+                <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=500&auto=format&fit=crop&q=60" alt="Cơm Gà Quay" class="food-img">
+            </div>
+            <div class="food-info">
+                <h2 class="food-title">Cơm Gà Quay</h2>
+                <p class="food-subtitle">Roasted Chicken Rice</p>
+                <div class="food-price">75.000 VND</div>
+                <button class="buy-btn" data-name="Com Ga Quay" data-price="75000">Mua ngay</button>
+            </div>
+        </article>
+
+        <!-- Món 4 -->
+        <article class="food-card">
+            <div class="food-img-container">
+                <img src="https://images.unsplash.com/photo-1547847432-760415603915?w=500&auto=format&fit=crop&q=60" alt="Phở Gà Đặc Biệt" class="food-img">
+            </div>
+            <div class="food-info">
+                <h2 class="food-title">Phở Gà Đặc Biệt</h2>
+                <p class="food-subtitle">Chicken Pho</p>
+                <div class="food-price">75.000 VND</div>
+                <button class="buy-btn" data-name="Pho Ga Dac Biet" data-price="75000">Mua ngay</button>
+            </div>
+        </article>
+
+        <!-- Món 5 -->
+        <article class="food-card">
+            <div class="food-img-container">
+                <img src="https://images.unsplash.com/photo-1553909489-cd47e0907980?w=500&auto=format&fit=crop&q=60" alt="Cà Phê Sữa Đá" class="food-img">
+            </div>
+            <div class="food-info">
+                <h2 class="food-title">Cà Phê Sữa Đá</h2>
+                <p class="food-subtitle">Vietnamese Iced Coffee</p>
+                <div class="food-price">20.000 VND</div>
+                <button class="buy-btn" data-name="Ca Phe Sua Da" data-price="20000">Mua ngay</button>
+            </div>
+        </article>
+
+        <!-- Món 6 -->
+        <article class="food-card">
+            <div class="food-img-container">
+                <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=500&auto=format&fit=crop&q=60" alt="Nước Cam Ép Tươi" class="food-img">
+            </div>
+            <div class="food-info">
+                <h2 class="food-title">Nước Cam Ép Tươi</h2>
+                <p class="food-subtitle">Fresh Orange Juice</p>
+                <div class="food-price">30.000 VND</div>
+                <button class="buy-btn" data-name="Nuoc Cam Ep Tuoi" data-price="30000">Mua ngay</button>
+            </div>
+        </article>
+
+    </main>
+
+    <!-- POPUP MÃ QR TECHCOMBANK ĐỘNG -->
+    <div class="qr-modal" id="qrModal">
+        <div class="modal-content">
+            <p class="modal-bank-logo">TECHCOMBANK</p>
+            <div class="modal-user-info">
+                <strong>HOANG VAN TOAN</strong><br>
+                <span>STK: 8107 2299 9999 99</span>
+            </div>
+            
+            <!-- Ảnh QR tự động tạo qua API VietQR khớp với ảnh gốc của bạn -->
+            <img src="" alt="Mã QR VietQR" class="qr-code-img" id="modalQrImg">
+            
+            <div class="modal-food-detail" id="modalFoodName">Tên món ăn</div>
+            <div class="modal-price" id="modalFoodPrice">0đ</div>
+            
+            <button class="close-btn" id="closeBtn">Đóng</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Quán Cơm Gà Hoàng Văn Toàn. Hệ thống tạo mã VietQR tự động.</p>
+    </footer>
+
+    <script>
+        // Cấu hình tài khoản Techcombank chính xác từ ảnh của bạn
+        const BANK_ID = "TCB"; 
+        const ACCOUNT_NO = "81072299999999"; 
+        const ACCOUNT_NAME = "HOANG VAN TOAN"; 
+
+        const buyButtons = document.querySelectorAll('.buy-btn');
+        const qrModal = document.getElementById('qrModal');
+        const modalFoodName = document.getElementById('modalFoodName');
+        const modalFoodPrice = document.getElementById('modalFoodPrice');
+        const modalQrImg = document.getElementById('modalQrImg');
+        const closeBtn = document.getElementById('closeBtn');
+
+        buyButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const foodName = button.getAttribute('data-name');
+                const price = button.getAttribute('data-price');
+                const textTitle = button.parentElement.querySelector('.food-title').textContent;
+                const textPrice = button.parentElement.querySelector('.food-price').textContent;
+                
+                // Hiển thị thông tin món ăn lên popup công khai
+                modalFoodName.textContent = textTitle;
+                modalFoodPrice.textContent = textPrice;
+                
+                // Nội dung chuyển khoản tự động (Ví dụ: "Mua Com Ga Xoi Mo")
+                const contentText = encodeURIComponent("Mua " + foodName);
+                
+                // Gọi API VietQR chính thức để tạo ảnh mã QR lồng phôi Techcombank chính xác
+                const vietQrUrl = `https://img.vietqr.io/image/${BANK_ID}-${ACCOUNT_NO}-print.jpg?amount=${price}&addInfo=${contentText}&accountName=${encodeURIComponent(ACCOUNT_NAME)}`;
+                
+                // Đổ link ảnh QR vào popup
+                modalQrImg.src = vietQrUrl;
+                
+                // Bật mở hiển thị popup
+                qrModal.classList.add('show');
+            });
+        });
+
+        // Bấm nút Đóng để ẩn popup
+        closeBtn.addEventListener('click', () => {
+            qrModal.classList.remove('show');
+        });
+
+        // Click vùng ngoài popup cũng tự động đóng nhanh
+        qrModal.addEventListener('click', (e) => {
+            if (e.target === qrModal) {
+                qrModal.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
